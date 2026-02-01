@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a472a">
+    <meta name="description" content="نظام إدارة معرض أبو شعير للأدوات المنزلية">
+    <title>معرض أبو شعير للأدوات المنزلية</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="shop-logo">🏪</div>
+                <h1>معرض أبو شعير</h1>
+                <p>للأدوات المنزلية</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">اسم المستخدم</label>
+                    <input type="text" id="username" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">كلمة المرور</label>
+                    <input type="password" id="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">تسجيل الدخول</button>
+                <div id="loginError" class="error-message"></div>
+            </form>
+            <div class="offline-indicator" id="offlineIndicatorLogin" style="display: none;">
+                <span>🔴 غير متصل - سيتم المزامنة عند الاتصال</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="screen">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>🏪 معرض أبو شعير</h1>
+                <div class="header-actions">
+                    <div class="offline-indicator" id="offlineIndicator" style="display: none;">
+                        <span>🔴 غير متصل</span>
+                    </div>
+                    <button id="logoutBtn" class="btn btn-secondary btn-sm">تسجيل خروج</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="main-nav">
+            <button class="nav-btn active" data-section="inventory">
+                <span class="nav-icon">📦</span>
+                <span>المخزون</span>
+            </button>
+            <button class="nav-btn" data-section="invoices">
+                <span class="nav-icon">🧾</span>
+                <span>الفواتير</span>
+            </button>
+            <button class="nav-btn" data-section="installments">
+                <span class="nav-icon">💰</span>
+                <span>الأقساط</span>
+            </button>
+            <button class="nav-btn" data-section="reports">
+                <span class="nav-icon">📊</span>
+                <span>التقارير</span>
+            </button>
+        </nav>
+
+        <!-- Content Sections -->
+        <main class="app-content">
+            <!-- Inventory Section -->
+            <section id="inventorySection" class="content-section active">
+                <div class="section-header">
+                    <h2>إدارة المخزون</h2>
+                    <button id="addProductBtn" class="btn btn-primary">+ إضافة منتج</button>
+                </div>
+
+                <div class="search-filters">
+                    <input type="text" id="searchProducts" placeholder="🔍 البحث بالاسم أو الرقم التسلسلي..." class="search-input">
+                    <div class="filter-buttons">
+                        <button class="btn btn-outline" data-filter="all">الكل</button>
+                        <button class="btn btn-outline" data-filter="outOfStock">نفذ من المخزون</button>
+                        <button class="btn btn-outline" data-filter="lowStock">مخزون منخفض (≤5)</button>
+                    </div>
+                </div>
+
+                <div id="productsList" class="products-list"></div>
+            </section>
+
+            <!-- Invoices Section -->
+            <section id="invoicesSection" class="content-section">
+                <div class="section-header">
+                    <h2>إدارة الفواتير</h2>
+                    <button id="createInvoiceBtn" class="btn btn-primary">+ فاتورة جديدة</button>
+                </div>
+
+                <div class="search-filters">
+                    <input type="text" id="searchInvoices" placeholder="🔍 البحث باسم العميل..." class="search-input">
+                    <div class="date-filters">
+                        <input type="date" id="filterDateFrom" class="date-input">
+                        <span>إلى</span>
+                        <input type="date" id="filterDateTo" class="date-input">
+                        <button id="clearDateFilter" class="btn btn-outline btn-sm">مسح</button>
+                    </div>
+                </div>
+
+                <div id="invoicesList" class="invoices-list"></div>
+            </section>
+
+            <!-- Installments Section -->
+            <section id="installmentsSection" class="content-section">
+                <div class="section-header">
+                    <h2>متابعة الأقساط</h2>
+                </div>
+
+                <div id="installmentsList" class="installments-list"></div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reportsSection" class="content-section">
+                <div class="section-header">
+                    <h2>التقارير والتصدير</h2>
+                    <button id="exportAllReports" class="btn btn-success">📥 تصدير كل التقارير</button>
+                </div>
+
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>📅 تقرير المبيعات اليومية</h3>
+                        <input type="date" id="dailySalesDate" class="date-input">
+                        <button id="exportDailySales" class="btn btn-primary">تصدير CSV</button>
+                    </div>
+
+                    <div class="report-card">
+                        <h3>💵 تقرير الأرباح اليومية</h3>
+                        <input type="date" id="dailyProfitDate" class="date-input">
+                        <button id="exportDailyProfit" class="btn btn-primary">تصدير CSV</button>
+                    </div>
+
+                    <div class="report-card">
+                        <h3>📆 تقرير الأرباح الشهرية</h3>
+                        <input type="month" id="monthlyProfitMonth" class="date-input">
+                        <button id="exportMonthlyProfit" class="btn btn-primary">تصدير CSV</button>
+                    </div>
+
+                    <div class="report-card">
+                        <h3>💰 تقرير الأقساط</h3>
+                        <button id="exportInstallments" class="btn btn-primary">تصدير CSV</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Add/Edit Product -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="productModalTitle">إضافة منتج جديد</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                <div class="form-group">
+                    <label for="productSerial">الرقم التسلسلي *</label>
+                    <input type="text" id="productSerial" required>
+                </div>
+                <div class="form-group">
+                    <label for="productPurchaseDate">تاريخ الشراء *</label>
+                    <input type="date" id="productPurchaseDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="productName">اسم المنتج *</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label for="productSupplier">اسم المورد *</label>
+                    <input type="text" id="productSupplier" required>
+                </div>
+                <div class="form-group">
+                    <label for="productQuantity">الكمية *</label>
+                    <input type="number" id="productQuantity" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="productBuyPrice">سعر الشراء (جنيه) *</label>
+                    <input type="number" id="productBuyPrice" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="productSellPrice">سعر البيع (جنيه) *</label>
+                    <input type="number" id="productSellPrice" step="0.01" min="0" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">حفظ</button>
+                    <button type="button" class="btn btn-secondary modal-close">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Create Invoice -->
+    <div id="invoiceModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>إنشاء فاتورة جديدة</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="invoiceForm">
+                <div class="form-group">
+                    <label for="invoiceCustomer">اسم العميل *</label>
+                    <input type="text" id="invoiceCustomer" required>
+                </div>
+                <div class="form-group">
+                    <label for="invoiceDateTime">التاريخ والوقت *</label>
+                    <input type="datetime-local" id="invoiceDateTime" required>
+                </div>
+                <div class="form-group">
+                    <label>نوع الدفع *</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="paymentType" value="cash" checked>
+                            <span>نقدي (مدفوع)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="paymentType" value="installment">
+                            <span>قسط</span>
+                        </label>
+                    </div>
+                </div>
+                <div id="installmentFields" style="display: none;">
+                    <div class="form-group">
+                        <label for="invoiceDownPayment">المقدم (جنيه)</label>
+                        <input type="number" id="invoiceDownPayment" step="0.01" min="0" value="0">
+                    </div>
+                </div>
+
+                <h4>المنتجات</h4>
+                <div id="invoiceProducts">
+                    <div class="invoice-product-item">
+                        <select class="invoice-product-select" required>
+                            <option value="">اختر منتج</option>
+                        </select>
+                        <input type="number" class="invoice-product-quantity" placeholder="الكمية" min="1" required>
+                        <button type="button" class="btn btn-danger btn-sm remove-product-btn">حذف</button>
+                    </div>
+                </div>
+                <button type="button" id="addInvoiceProductBtn" class="btn btn-outline btn-sm">+ إضافة منتج</button>
+
+                <div class="invoice-total">
+                    <strong>الإجمالي:</strong> <span id="invoiceTotal">0.00</span> جنيه
+                </div>
+                <div id="remainingAmount" class="invoice-remaining" style="display: none;">
+                    <strong>المتبقي:</strong> <span id="remainingAmountValue">0.00</span> جنيه
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">إنشاء الفاتورة</button>
+                    <button type="button" class="btn btn-secondary modal-close">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add Installment Payment -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة دفعة قسط</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="paymentForm">
+                <input type="hidden" id="paymentInvoiceId">
+                <div class="form-group">
+                    <label for="paymentAmount">المبلغ المدفوع (جنيه) *</label>
+                    <input type="number" id="paymentAmount" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="paymentDateTime">التاريخ والوقت *</label>
+                    <input type="datetime-local" id="paymentDateTime" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">حفظ الدفعة</button>
+                    <button type="button" class="btn btn-secondary modal-close">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
